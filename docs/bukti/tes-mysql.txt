@@ -1,0 +1,101 @@
+
+   PASS  Tests\Unit\ExampleTest
+  ✓ that true is true
+
+   PASS  Tests\Feature\AlurTransaksiEndToEndTest
+  ✓ alur penuh lintas peran dari pesanan hingga omzet beranda            1.22s  
+  ✓ validasi meja nol menu habis dan harga paha di luar rentang          0.10s  
+  ✓ metode qris terisi otomatis pas total nett                           0.08s  
+  ✓ koki tidak bisa melompati urutan status masak                        0.08s  
+  ✓ keamanan 403 route middleware dan rute uji dihapus                   0.10s  
+  ✓ defense in depth 403 pemanggilan langsung komponen livewire          0.06s  
+  ✓ pembatalan uc07 validasi alasan pesanan lunas dan omzet              0.16s  
+
+   PASS  Tests\Feature\AlurUtamaTest
+  ✓ pesan masak bayar lalu masuk omzet                                   0.15s  
+  ✓ pemilik menambah menu dan validasi                                   0.09s  
+  ✓ hak akses ditolak                                                    0.06s  
+  ✓ semua rute terbuka sesuai peran                                      0.10s  
+
+   PASS  Tests\Feature\BasisDataMySqlTest
+  ✓ view function dan bahan wawancara                                    0.08s  
+  ✓ check constraint menolak harga nol                                   0.08s  
+
+   PASS  Tests\Feature\Batch1Test
+  ✓ seeder memuat 11 menu 5 peran dan dua cabang                         0.05s  
+  ✓ halaman login memakai label pin tanpa info demo                      0.05s  
+  ✓ login gagal menampilkan galat pin                                    0.06s  
+  ✓ akun nonaktif ditolak                                                0.06s  
+  ✓ login berhasil masuk beranda                                         0.05s  
+  ✓ tamu diarahkan ke halaman masuk                                      0.05s  
+  ✓ beranda pemilik memuat omzet stok kritis dan transfer stok           0.07s  
+  ✓ omzet cabang klaten belum tercatat                                   0.07s  
+  ✓ menu beranda dibatasi per peran                                      0.06s  
+  ✓ akses ditolak 403 untuk peran tanpa hak                              0.06s  
+
+   PASS  Tests\Feature\CatatPesananUc02Test
+  ✓ nomor meja kosong menampilkan galat uml                              0.07s  
+  ✓ pesanan terkirim menampilkan rincian                                 0.09s  
+  ✓ koki ditolak                                                         0.05s  
+
+   PASS  Tests\Feature\KatalogMenuTest
+  ✓ bb01 pemilik mengelola katalog tambah update harga dan hapus         0.13s  
+  ✓ bb02 aktor tidak berwenang ditolak 403                               0.07s  
+  ✓ validasi nama kosong kategori tidak valid dan harga tidak positif    0.07s  
+  ✓ validasi harga cabang dan update harga tidak boleh nol atau negatif  0.05s  
+
+   WARN  Tests\Feature\KelolaAkunTest
+  ✓ bb32 buat ubah peran dan nonaktifkan                                 0.07s  
+  ✓ bb33 username duplikat pin pendek dan non pemilik                    0.06s  
+  ✓ peran jamak menggabungkan hak akses                                  0.08s  
+  ✓ anti lockout                                                         0.05s  
+  ✓ bb27 akun nonaktif ditolak hak aksesnya                              0.05s  
+  … bb27 akun nonaktif gagal login → LoginScreen belum tersedia saat te… 0.05s  
+
+   PASS  Tests\Feature\KelolaBahanTest
+  ✓ bb30 pemilik menambah dan mengubah bahan                             0.10s  
+  ✓ bb31 validasi nama kosong negatif dan duplikat                       0.11s  
+  ✓ bb31 non pemilik ditolak 403                                         0.05s  
+  ✓ hapus soft delete nama tetap terkunci dan laporan stok tetap terbuk… 0.06s  
+  ✓ komposisi disimpan diperbarui unik dan dihitung                      0.06s  
+  ✓ bb31 takaran nol atau negatif ditolak                                0.05s  
+  ✓ bb31 ubah ke nama bahan lain ditolak                                 0.06s  
+
+   PASS  Tests\Feature\LaporanDanEksporTest
+  ✓ hanya pesanan lunas yang dihitung                                    0.09s  
+  ✓ pemilik bisa membuka dan pelayan ditolak                             0.09s  
+  ✓ tanggal tidak valid tidak menyebabkan galat                          0.06s  
+  ✓ tanggal terbalik ditukar                                             0.07s  
+  ✓ belum ada transaksi menampilkan keadaan kosong                       0.05s  
+
+   PASS  Tests\Feature\PersediaanStokTest
+  ✓ bb34 stok masuk                                                      0.09s  
+  ✓ bb35 stok masuk ditolak                                              0.08s  
+  ✓ bb38 koreksi mencatat selisih                                        0.09s  
+  ✓ bb39 koreksi ditolak                                                 0.09s  
+  ✓ transfer stok                                                        0.10s  
+  ✓ bb42 pesanan mengurangi stok                                         0.11s  
+  ✓ bb43 stok kurang tidak memblokir                                     0.06s  
+  ✓ bb43 tanpa resep tetap berhasil                                      0.07s  
+  ✓ bb44 batal menunggu mengembalikan stok                               0.07s  
+  ✓ bb45 batal dimasak stok tetap                                        0.07s  
+
+   PASS  Tests\Feature\TandaiHabisTest
+  ✓ menu habis tidak bisa dipesan                                        0.08s  
+  ✓ peran tanpa uc12 ditolak                                             0.05s  
+
+   PASS  Tests\Feature\TransaksiKeamananServiceTest
+  ✓ guard service menolak peran tanpa hak dan data tidak berubah         0.06s  
+  ✓ kasir tidak bisa membayar pesanan cabang lain                        0.05s  
+  ✓ total dihitung dari database dan gagal berarti rollback              0.06s  
+  ✓ antrean dapur fifo                                                   0.06s  
+  ✓ status masak berurutan ketat                                         0.06s  
+  ✓ bayar menghitung kembalian dan menolak bayar ganda                   0.07s  
+  ✓ data usang tidak boleh menimpa status terbaru                        0.06s  
+  ✓ nominal kurang ditolak                                               0.05s  
+  ✓ pembatalan wajib alasan dan lunas tidak bisa dibatalkan              0.07s  
+  ✓ omzet tidak menghitung pesanan dibatalkan                            0.06s  
+
+  Tests:    1 incomplete, 70 passed (348 assertions)
+  Duration: 6.34s
+

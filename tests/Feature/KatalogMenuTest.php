@@ -44,7 +44,7 @@ class KatalogMenuTest extends TestCase
 
     private function idCabang(string $label): int
     {
-        return Cabang::query()->where('label', $label)->value('id');
+        return Cabang::query()->get()->firstWhere('label', $label)->id;
     }
 
     public function test_bb01_pemilik_mengelola_katalog_tambah_update_harga_dan_hapus(): void

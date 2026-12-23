@@ -1,0 +1,183 @@
+
+== Versi server
++-------------------------+------------+
+| versi                   | basis_data |
++-------------------------+------------+
+| 8.0.46-0ubuntu0.24.04.6 | pawon      |
++-------------------------+------------+
+
+== 10 data utama: jumlah baris tersimpan
++--------------------+-------+
+| Tabel              | Baris |
++--------------------+-------+
+| cabang             | 2     |
+| lokasi_penyimpanan | 3     |
+| akun_pengguna      | 5     |
+| menu               | 11    |
+| menu_cabang        | 22    |
+| bahan              | 10    |
+| stok_bahan         | 30    |
+| pesanan            | 0     |
+| item_pesanan       | 0     |
+| transaksi          | 0     |
++--------------------+-------+
+
+== Relasi (FOREIGN KEY)
++--------------------+------------------+--------------------+
+| tabel              | kolom            | rujukan            |
++--------------------+------------------+--------------------+
+| akun_pengguna      | cabang_id        | cabang             |
+| akun_peran         | akun_pengguna_id | akun_pengguna      |
+| bahan_menu         | bahan_id         | bahan              |
+| bahan_menu         | menu_id          | menu               |
+| item_pesanan       | menu_id          | menu               |
+| item_pesanan       | pesanan_id       | pesanan            |
+| lokasi_penyimpanan | cabang_id        | cabang             |
+| menu_cabang        | cabang_id        | cabang             |
+| menu_cabang        | menu_id          | menu               |
+| mutasi_stok        | bahan_id         | bahan              |
+| mutasi_stok        | dicatat_oleh     | akun_pengguna      |
+| mutasi_stok        | lokasi_asal_id   | lokasi_penyimpanan |
+| mutasi_stok        | lokasi_tujuan_id | lokasi_penyimpanan |
+| pesanan            | cabang_id        | cabang             |
+| pesanan            | diantar_oleh     | akun_pengguna      |
+| pesanan            | dibuat_oleh      | akun_pengguna      |
+| stok_bahan         | bahan_id         | bahan              |
+| stok_bahan         | lokasi_id        | lokasi_penyimpanan |
+| transaksi          | cabang_id        | cabang             |
+| transaksi          | kasir_id         | akun_pengguna      |
+| transaksi          | pesanan_id       | pesanan            |
++--------------------+------------------+--------------------+
+
+== CHECK constraint
++-------------------------+
+| nama                    |
++-------------------------+
+| chk_bahan_minimum       |
+| chk_item_jumlah         |
+| chk_item_subtotal       |
+| chk_menu_cabang_harga   |
+| chk_pesanan_meja        |
+| chk_pesanan_posisi      |
+| chk_transaksi_kembalian |
+| chk_transaksi_metode    |
++-------------------------+
+
+== View, function, procedure, trigger
++--------------------------+-----------+
+| nama                     | jenis     |
++--------------------------+-----------+
+| v_katalog_menu           | VIEW      |
+| v_menu_terlaris          | VIEW      |
+| v_rekap_omzet_harian     | VIEW      |
+| v_status_stok            | VIEW      |
+| fn_kembalian             | FUNCTION  |
+| sp_rekap_omzet           | PROCEDURE |
+| tr_mutasi_stok_konsisten | TRIGGER   |
++--------------------------+-----------+
+
+== JOIN: katalog menu
++--------+-------------+----------+-------+----------+
+| cabang | menu        | kategori | harga | status   |
++--------+-------------+----------+-------+----------+
+| Klaten | Pecel       | Makanan  | 5000  | Tersedia |
+| Klaten | Soto        | Makanan  | 5000  | Tersedia |
+| Klaten | Es Jeruk    | Minuman  | 5000  | Tersedia |
+| Klaten | Es Lemon    | Minuman  | 5000  | Tersedia |
+| Klaten | Es Teh      | Minuman  | 3000  | Tersedia |
+| Klaten | Jeruk Anget | Minuman  | 4000  | Tersedia |
+| Klaten | Susu        | Minuman  | 5000  | Tersedia |
+| Klaten | Wedang Woh  | Minuman  | 6000  | Tersedia |
+| Klaten | Gorengan    | Tambahan | 1000  | Tersedia |
+| Klaten | Paha        | Tambahan | 6000  | Tersedia |
+| Klaten | Telur       | Tambahan | 3000  | Tersedia |
++--------+-------------+----------+-------+----------+
+
+== GROUP BY, HAVING, fungsi agregat
++----------+-------------+----------+----------+
+| kategori | jumlah_menu | termurah | termahal |
++----------+-------------+----------+----------+
+| Makanan  | 2           | 5000     | 5000     |
+| Minuman  | 6           | 3000     | 6000     |
+| Tambahan | 3           | 1000     | 6000     |
++----------+-------------+----------+----------+
+
+== Subquery: menu di atas harga rata-rata
++------------+-------+
+| nama       | harga |
++------------+-------+
+| Paha       | 6000  |
+| Wedang Woh | 6000  |
+| Soto       | 5000  |
+| Pecel      | 5000  |
+| Es Jeruk   | 5000  |
+| Es Lemon   | 5000  |
+| Susu       | 5000  |
++------------+-------+
+
+== Fungsi teks dan matematika
++-------+---------+---------+------------+---------+----------+------+
+| menu  | panjang | rupiah  | dibulatkan | ke_atas | ke_bawah | sisa |
++-------+---------+---------+------------+---------+----------+------+
+| SOTO  | 4       | Rp5.000 | 1667       | 1667    | 1666     | 2000 |
+| PECEL | 5       | Rp5.000 | 1667       | 1667    | 1666     | 2000 |
+| PAHA  | 4       | Rp6.000 | 2000       | 2000    | 2000     | 0    |
+| TELUR | 5       | Rp3.000 | 1000       | 1000    | 1000     | 0    |
++-------+---------+---------+------------+---------+----------+------+
+
+== Fungsi logika (CASE): stok bahan dari wawancara
++------------+--------------------+-----------------------------+--------+--------+
+| bahan      | satuan             | lokasi                      | jumlah | status |
++------------+--------------------+-----------------------------+--------+--------+
+| Ayam Sayur | kg                 | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Ayam Jawa  | ekor               | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Gula Pasir | belum dikonfirmasi | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Beras      | belum dikonfirmasi | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Daun Jeruk | belum dikonfirmasi | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Lombok     | belum dikonfirmasi | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
++------------+--------------------+-----------------------------+--------+--------+
+
+DATA UJI (bukan data warung): 2 Soto, tunai Rp20.000
+
+== VIEW rekap omzet (di dalam transaksi)
++-----------+------------+------------------+-------+-----------+----------+----------+
+| cabang_id | tanggal    | jumlah_transaksi | omzet | rata_rata | terkecil | terbesar |
++-----------+------------+------------------+-------+-----------+----------+----------+
+| 1         | 2026-12-24 | 1                | 10000 | 10000     | 10000    | 10000    |
++-----------+------------+------------------+-------+-----------+----------+----------+
+
+== Window function RANK
++-----------+------+-------+------------+-----------+
+| cabang_id | menu | porsi | pendapatan | peringkat |
++-----------+------+-------+------------+-----------+
+| 1         | Soto | 2     | 10000      | 1         |
++-----------+------+-------+------------+-----------+
+
+== Stored procedure
++------------+------------------+-------+-----------+
+| tanggal    | jumlah_transaksi | omzet | rata_rata |
++------------+------------------+-------+-----------+
+| 2026-12-24 | 1                | 10000 | 10000     |
++------------+------------------+-------+-----------+
+
+== Stored function
++-----------+
+| kembalian |
++-----------+
+| 10000     |
++-----------+
+
+== ROLLBACK: baris setelah dibatalkan
++---------+-----------+
+| pesanan | transaksi |
++---------+-----------+
+| 0       | 0         |
++---------+-----------+
+
+== Integritas data: perintah salah harus DITOLAK
+CHECK harga 0: DITOLAK -> SQLSTATE[HY000]: General error: 3819 Check constraint 'chk_menu_cabang_harga' is violated.
+FOREIGN KEY: DITOLAK -> SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key const...
+UNIQUE username: DITOLAK -> SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'pemilik' for key 'akun_pengguna.akun...
+TRIGGER mutasi: DITOLAK -> SQLSTATE[45000]: <<Unknown error>>: 1644 Mutasi stok tidak konsisten
+
+Selesai. Semua data uji sudah dibatalkan (ROLLBACK).
