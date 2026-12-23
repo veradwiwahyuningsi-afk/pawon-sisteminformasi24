@@ -1,0 +1,9 @@
+/* Ponsel tetap bawaan; tablet dan desktop memakai lebar layar. */
+.pw-ops input, .pw-ops select, .pw-ops button, .pw-ops .ops-back { min-height: 44px; }
+.pw-ops :focus-visible, .pw-beranda :focus-visible { outline: 3px solid #8a3206; outline-offset: 2px; }
+@media (min-width: 700px) {
+  .pw-beranda.frame, .pw-ops.frame { width: 100%; max-width: 960px; height: auto; min-height: 100dvh; margin-inline: auto; overflow: visible; }
+  .pw-beranda .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .pw-ops .ops-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-content: start; }
+  .pw-ops .ops-list > :not(article) { grid-column: 1 / -1; }
+}

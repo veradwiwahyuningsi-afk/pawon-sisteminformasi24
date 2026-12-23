@@ -43,7 +43,15 @@ class KontrolAkses
             return false;
         }
 
-        return in_array($akun->peran->value, config("hak_akses.$kodeUC", []), true);
+        $boleh = config("hak_akses.$kodeUC", []);
+
+        foreach ($akun->daftarPeran() as $peran) {
+            if (in_array($peran->value, $boleh, true)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** Lapis 3 (Action Guard): dipanggil Control SEBELUM mengubah database. */
@@ -55,8 +63,8 @@ class KontrolAkses
     }
 
     /**
-     * Selain Pemilik, akun hanya boleh mengubah data cabangnya sendiri.
-     * [ASUMSI - PERLU KONFIRMASI PEMILIK] staf yang sedang selo membantu cabang lain belum diizinkan.
+- Selain Pemilik, akun hanya boleh mengubah data cabangnya sendiri.
+- [ASUMSI - PERLU KONFIRMASI PEMILIK] staf yang sedang selo membantu cabang lain belum diizinkan.
      */
     public function pastikanCabang(AkunPengguna $akun, int $cabangId): void
     {
@@ -72,9 +80,9 @@ class KontrolAkses
     }
 
     /**
-     * Menu Beranda sesuai peran (UC-11 → tampilkanMenuSesuaiPeran).
+- Menu Beranda sesuai peran (UC-11 → tampilkanMenuSesuaiPeran).
      *
-     * @return array{grup: array<int, array<string, mixed>>, nav: array<int, array<string, string>>}
+- @return array{grup: array<int, array<string, mixed>>, nav: array<int, array<string, string>>}
      */
     public function menuUntukPeran(AkunPengguna $akun): array
     {

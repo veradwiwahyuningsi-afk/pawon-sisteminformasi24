@@ -46,7 +46,7 @@ class LaporanScreen extends Component
             ->orderBy('id')->get()];
 
         if ($this->jenis === 'stok') {
-            $data['stok'] = StokBahan::query()->with('bahan')->orderBy('lokasi_id')->get();
+            $data['stok'] = StokBahan::query()->with('bahan')->whereHas('bahan')->orderBy('lokasi_id')->get();
             $data['lokasi'] = LokasiPenyimpanan::query()->pluck('nama', 'id');
             $data['mutasi'] = MutasiStok::query()->latest('id')->limit(20)->get();
         } else {

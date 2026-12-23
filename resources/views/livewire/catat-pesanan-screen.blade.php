@@ -61,72 +61,73 @@
   @endif
 
   <section class="ops-list" aria-label="Pilih menu">
-    <div class="menu-sheet">
-      @forelse ($daftarMenu as $mc)
-        @php
-          $menu = $mc->menu;
-          $isDinamis = $menu->harga_min !== null && $menu->harga_maks !== null;
-          $varianList = $menu->varian ?? [];
-        @endphp
-        <article class="menu-card {{ $mc->tersedia ? '' : 'is-habis' }}" wire:key="menu-{{ $menu->id }}">
-          <div class="menu-card__head">
-            <div class="menu-card__info">
-              <h2 class="menu-card__nama">{{ $menu->nama }}</h2>
-              <p class="menu-card__meta {{ $isDinamis ? 'menu-card__meta--need' : '' }}">{{ $isDinamis ? 'ikut harga ayam pasar' : \App\Support\Rupiah::format($mc->harga) }}</p>
-            </div>
-            @if (! $mc->tersedia)
-              <span class="badge badge--habis">Habis</span>
-            @endif
+    @foreach (session('peringatan_stok', []) as $p)
+      <div class="ops-banner ops-banner--galat" role="alert">{{ $p }}</div>
+    @endforeach
+    @forelse ($daftarMenu as $mc)
+      @php
+        $menu = $mc->menu;
+        $isDinamis = $menu->harga_min !== null && $menu->harga_maks !== null;
+        $varianList = $menu->varian ?? [];
+      @endphp
+      <article class="menu-card {{ $mc->tersedia ? '' : 'is-habis' }}" wire:key="menu-{{ $menu->id }}">
+        <div class="menu-card__head">
+          <div class="menu-card__info">
+            <h2 class="menu-card__nama">{{ $menu->nama }}</h2>
+            <p class="menu-card__meta">{{ $isDinamis ? 'ikut harga ayam pasar' : \App\Support\Rupiah::format($mc->harga) }}</p>
           </div>
-
-          @if ($mc->tersedia)
-            @if ($isDinamis)
-            <div class="dinamis-row">
-              <input
-                id="harga-{{ $menu->id }}"
-                type="text"
-                inputmode="numeric"
-                placeholder="Rupiah"
-                aria-label="Harga {{ $menu->nama }} untuk sesi ini"
-                wire:model.live="hargaDinamis.{{ $menu->id }}"
-              >
-            </div>
-            @endif
-
-            @if ($varianList === [])
-              @php $qty = (int) ($keranjangMap[$menu->id.'|'] ?? 0); @endphp
-              <div class="stepper-row">
-                <span class="stepper-row__lbl"></span>
-                <div class="stepper">
-                  <button type="button" class="step-btn" wire:click="kurangItem({{ $menu->id }})" @disabled($qty === 0) aria-label="Kurangi {{ $menu->nama }}">−</button>
-                  <span class="step-qty" aria-live="polite">{{ $qty }}</span>
-                  <button type="button" class="step-btn step-btn--plus" wire:click="tambahItem({{ $menu->id }})" aria-label="Tambah {{ $menu->nama }}">+</button>
-                </div>
-              </div>
-            @else
-              <div class="varian-list">
-                @foreach ($varianList as $varian)
-                  @php $qtyV = (int) ($keranjangMap[$menu->id.'|'.$varian] ?? 0); @endphp
-                  <div class="stepper-row" wire:key="menu-{{ $menu->id }}-{{ $varian }}">
-                    <span class="stepper-row__lbl"><span class="varian-pill">{{ $varian }}</span></span>
-                    <div class="stepper">
-                      <button type="button" class="step-btn" wire:click="kurangItem({{ $menu->id }}, '{{ $varian }}')" @disabled($qtyV === 0) aria-label="Kurangi {{ $menu->nama }} {{ $varian }}">−</button>
-                      <span class="step-qty" aria-live="polite">{{ $qtyV }}</span>
-                      <button type="button" class="step-btn step-btn--plus" wire:click="tambahItem({{ $menu->id }}, '{{ $varian }}')" aria-label="Tambah {{ $menu->nama }} {{ $varian }}">+</button>
-                    </div>
-                  </div>
-                @endforeach
-              </div>
-            @endif
+          @if (! $mc->tersedia)
+            <span class="badge badge--habis">Habis</span>
           @endif
-        </article>
-      @empty
-        {{-- PERLU KONFIRMASI: teks empty state tidak ada di HTML final --}}
-        <div class="empty-state">
-          <h2>Belum ada menu</h2>
         </div>
-      @endforelse
-    </div>
+
+        @if ($mc->tersedia)
+          @if ($isDinamis)
+          <div class="dinamis-row">
+            <input
+              id="harga-{{ $menu->id }}"
+              type="text"
+              inputmode="numeric"
+              placeholder="Rupiah"
+              aria-label="Harga {{ $menu->nama }} untuk sesi ini"
+              wire:model.live="hargaDinamis.{{ $menu->id }}"
+            >
+          </div>
+          @endif
+
+          @if ($varianList === [])
+            @php $qty = (int) ($keranjangMap[$menu->id.'|'] ?? 0); @endphp
+            <div class="stepper-row">
+              <span class="stepper-row__lbl"></span>
+              <div class="stepper">
+                <button type="button" class="step-btn" wire:click="kurangItem({{ $menu->id }})" @disabled($qty === 0) aria-label="Kurangi {{ $menu->nama }}">−</button>
+                <span class="step-qty" aria-live="polite">{{ $qty }}</span>
+                <button type="button" class="step-btn step-btn--plus" wire:click="tambahItem({{ $menu->id }})" aria-label="Tambah {{ $menu->nama }}">+</button>
+              </div>
+            </div>
+          @else
+            <div class="varian-list">
+              @foreach ($varianList as $varian)
+                @php $qtyV = (int) ($keranjangMap[$menu->id.'|'.$varian] ?? 0); @endphp
+                <div class="stepper-row" wire:key="menu-{{ $menu->id }}-{{ $varian }}">
+                  <span class="stepper-row__lbl"><span class="varian-pill">{{ $varian }}</span></span>
+                  <div class="stepper">
+                    <button type="button" class="step-btn" wire:click="kurangItem({{ $menu->id }}, '{{ $varian }}')" @disabled($qtyV === 0) aria-label="Kurangi {{ $menu->nama }} {{ $varian }}">−</button>
+                    <span class="step-qty" aria-live="polite">{{ $qtyV }}</span>
+                    <button type="button" class="step-btn step-btn--plus" wire:click="tambahItem({{ $menu->id }}, '{{ $varian }}')" aria-label="Tambah {{ $menu->nama }} {{ $varian }}">+</button>
+                  </div>
+                </div>
+              @endforeach
+            </div>
+          @endif
+        @endif
+      </article>
+    @empty
+      {{-- PERLU KONFIRMASI: teks empty state tidak ada di HTML final --}}
+      <div class="empty-state">
+        <h2>Belum ada menu</h2>
+      </div>
+    @endforelse
   </section>
 
   <section class="ops-bottom-bar" aria-label="Ringkasan total">
@@ -141,10 +142,9 @@
       wire:loading.attr="disabled"
       @disabled($totalPorsi === 0)
     >
-      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l19-9-9 19-2-8z"/></svg>
       KIRIM KE DAPUR
     </button>
-    <p class="menu-card__meta">Pesanan masuk antrean dapur (FIFO).</p>
+    <p class="menu-card__meta">Stok bahan berkurang otomatis saat dikirim.</p>
   </section>
 
   @if ($hasilKirim)
@@ -152,25 +152,14 @@
     <div class="ops-dialog">
       <h2 id="judul-sukses-kirim">Pesanan terkirim ke dapur</h2>
       <p><b>Meja {{ $hasilKirim['nomor_meja'] }} · {{ $hasilKirim['posisi_meja'] }}</b> · urutan antrean dapur: FIFO</p>
-
-      <div class="result-card">
-        <h3>Pesanan</h3>
-        @foreach ($hasilKirim['item'] as $it)
-          <div class="baris">
-            <span>{{ $it['nama'].($it['varian'] ? ' ('.$it['varian'].')' : '') }} × {{ $it['jumlah'] }}</span>
-            <b>{{ \App\Support\Rupiah::format($it['subtotal']) }}</b>
-          </div>
-        @endforeach
-        <div class="baris">
-          <span>Total (tanpa pajak dan biaya layanan)</span>
-          <b>{{ \App\Support\Rupiah::format($hasilKirim['total']) }}</b>
-        </div>
-      </div>
-
-      @foreach (session('peringatan_stok', []) as $peringatan)
-        <p class="ops-warn" role="alert">{{ $peringatan }}</p>
+      <p><b>Pesanan</b></p>
+      @foreach ($hasilKirim['item'] as $it)
+        <p>{{ $it['nama'].($it['varian'] ? ' ('.$it['varian'].')' : '') }} × {{ $it['jumlah'] }} — <b>{{ \App\Support\Rupiah::format($it['subtotal']) }}</b></p>
       @endforeach
-
+      <p>Total (tanpa pajak dan biaya layanan) <b>{{ \App\Support\Rupiah::format($hasilKirim['total']) }}</b></p>
+      @foreach (session('peringatan_stok', []) as $peringatan)
+        <div class="ops-banner ops-banner--galat" role="alert">{{ $peringatan }}</div>
+      @endforeach
       <button type="button" class="btn-ops btn-ops--primary" wire:click="tutupKonfirmasi">CATAT PESANAN BARU</button>
     </div>
   </div>

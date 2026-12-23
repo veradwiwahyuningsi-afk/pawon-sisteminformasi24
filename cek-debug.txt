@@ -1,0 +1,120 @@
+﻿=== RINGKASAN hasil-test.txt ===
+   FAIL  Tests\Feature\AlurTransaksiEndToEndTest
+   FAIL  Tests\Feature\KatalogMenuTest
+   FAIL  Tests\Feature\PersediaanStokTest
+   FAILED  Tests\Feature\AlurTransaksiEndToEndTest > alur penuh lintas peran dari pesanan hinggΓÇª   
+  at vendor\livewire\livewire\src\Features\SupportTesting\MakesAssertions.php:47
+   FAILED  Tests\Feature\KatalogMenuTest > bb01 pemilik mengelola katalog tambah updΓÇª  TypeError   
+  at tests\Feature\KatalogMenuTest.php:47
+   FAILED  Tests\Feature\KatalogMenuTest > bb02 aktor tidak berwenang ditolak 403                  
+Failed asserting that 500 is identical to 403.
+  at tests\Feature\KatalogMenuTest.php:121
+   FAILED  Tests\Feature\KatalogMenuTest > validasi nama kosong kategori tidak validΓÇª  TypeError   
+  at tests\Feature\KatalogMenuTest.php:47
+   FAILED  Tests\Feature\KatalogMenuTest > validasi harga cabang dan update harga tiΓÇª  TypeError   
+  at tests\Feature\KatalogMenuTest.php:47
+   FAILED  Tests\Feature\PersediaanStokTest > bb42 pesanan mengurangi stok        QueryException   
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:862
+   FAILED  Tests\Feature\PersediaanStokTest > bb43 stok kurang tidak memblokir    QueryException   
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:862
+   FAILED  Tests\Feature\PersediaanStokTest > bb44 batal menunggu mengembalikanΓÇª  QueryException   
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:862
+   FAILED  Tests\Feature\PersediaanStokTest > bb45 batal dimasak stok tetap       QueryException   
+  at vendor\laravel\framework\src\Illuminate\Database\Connection.php:862
+  Tests:    9 failed, 1 incomplete, 59 passed (293 assertions)
+  Duration: 9.63s
+
+=== KatalogMenuTest.php (baris 1-49) ===
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\KatalogMenuScreen;
+use App\Models\AkunPengguna;
+use App\Models\Cabang;
+use App\Models\Menu;
+use App\Models\MenuCabang;
+use App\Services\KontrolAkses;
+use App\Services\KontrolMenu;
+use Database\Seeders\PawonMbahDoelSeeder;
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * UC-01 Kelola Katalog Menu â€” dipetakan ke Black Box UML v26: BB-01 (Pemilik berhasil)
+ * dan BB-02 (aktor tidak berwenang ditolak 403).
+ *
+ * CATATAN RAG: app/Services/KontrolAkses.php tidak ada di lampiran sesi ini, sehingga uji
+ * "pemanggilan langsung KontrolMenu" di bawah TIDAK mengasumsikan kelas exception yang
+ * dilempar pastikanHakAkses() â€” melainkan merender exception apa pun yang ditangkap lewat
+ * ExceptionHandler bawaan Laravel dan memastikan status HTTP-nya 403. Ini menghindari menebak
+ * nama kelas exception yang tidak bisa dipastikan dari berkas terlampir.
+ */
+class KatalogMenuTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+        $this->seed(PawonMbahDoelSeeder::class);
+    }
+
+    private function akun(string $username): AkunPengguna
+    {
+        return AkunPengguna::cariAkun($username);
+    }
+
+    private function idCabang(string $label): int
+    {
+        return Cabang::query()->where('label', $label)->value('id');
+    }
+
+
+=== app/Models/Cabang.php ===
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+/** Entity Â«CabangÂ»: Utama | Klaten. */
+class Cabang extends Model
+{
+    protected $table = 'cabang';
+
+    protected $fillable = ['kode', 'nama'];
+
+    public function getLabelAttribute(): string
+    {
+        return 'Cabang '.$this->nama;
+    }
+
+    public function lokasi(): HasOne
+    {
+        return $this->hasOne(LokasiPenyimpanan::class, 'cabang_id');
+    }
+}
+
+=== BARIS DB::transaction di KontrolMenu.php ===
+L56: return DB::transaction(function () use ($akun, $data) {
+L98: return DB::transaction(function () use ($cabangId, $menuId, $harga) {
+L121: return DB::transaction(function () use ($menuId, $data) {
+L142: DB::transaction(function () use ($menuId) {
+L153: return DB::transaction(function () use ($cabangId, $menuId, $tersedia) {
+
+=== CARI 'Cabang Utama' & 'label' ===
+PawonMbahDoelSeeder.php:22: LokasiPenyimpanan::updateOrCreate(['kode' => 'CABANG_UTAMA'], ['nama' => 'Cabang Utama', 'cabang_id' => $utama->id]);
+PawonMbahDoelSeeder.php:56: // 5 peran. ASUMSI: selain Pemilik, akun ditempatkan di Cabang Utama.
+Batch1Test.php:43: $this->assertEqualsCanonicalizing(['Cabang Utama', 'Cabang Klaten'], Cabang::all()->map->label->all());
+KatalogMenuTest.php:47: return Cabang::query()->where('label', $label)->value('id');
+KatalogMenuTest.php:53: $utama = $this->idCabang('Cabang Utama');
+KatalogMenuTest.php:74: // 3. Memperbarui harga di Cabang Utama tanpa merusak harga di Cabang Klaten.
+KatalogMenuTest.php:116: 'harga_cabang' => [$this->idCabang('Cabang Utama') => 5000],
+KatalogMenuTest.php:131: $utama = $this->idCabang('Cabang Utama');
+KatalogMenuTest.php:152: $utama = $this->idCabang('Cabang Utama');

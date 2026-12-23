@@ -11,7 +11,7 @@
         <article class="nota-card">
           <b>{{ $s->bahan->nama }} · {{ $lokasi[$s->lokasi_id] ?? '-' }}</b>
           <span>{{ (float) $s->jumlah }} {{ $s->bahan->satuan }} (minimum {{ (float) $s->bahan->stok_minimum }})</span>
-          @if ($s->cekDiBawahMinimum()) <span class="badge badge--masak">Kritis</span> @endif
+          @if ((float) $s->jumlah <= (float) $s->bahan->stok_minimum) <span class="badge badge--masak">Kritis</span> @endif
         </article>
       @empty
         <div class="empty-state">Belum ada data stok</div>

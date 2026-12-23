@@ -55,6 +55,9 @@ class KontrolPesanan
 
             $pesanan->update(['total_harga' => $total]);
 
+            // UC-21: potong stok sesuai resep, satu transaksi dengan pesanan.
+            session()->flash('peringatan_stok', app(KontrolStok::class)->kurangiStokOtomatis($pesanan, $akun));
+
             return $pesanan;
         });
     }
@@ -102,6 +105,8 @@ class KontrolPesanan
                 ]);
             }
 
+            $statusSebelum = $pesanan->status;
+
             // [ASUMSI - PERLU KONFIRMASI PEMILIK] kondisi masakan boleh kosong (mis. belum dimasak).
             $pesanan->perbaruiJikaStatusTetap([
                 'status' => StatusPesanan::Dibatalkan->value,
@@ -109,13 +114,12 @@ class KontrolPesanan
                 'kondisi_masakan_batal' => $kondisi?->value,
             ]);
 
+            // UC-22: stok kembali hanya bila belum dimasak (G-18).
+            app(KontrolStok::class)->kembalikanStok($pesanan, $akun, $statusSebelum);
+
             return $pesanan;
         });
     }
-
-    // UC-04 Antar Masakan ke Meja: [KONFIRMASI G-26] status pesanan setelah diantar belum
-    // diputuskan di UML. Karena itu tidak ada status, kolom, atau method mutasi baru untuk UC-04;
-    // daftar siap antar cukup dibaca lewat Pesanan::siapAntar().
 
     /** Harga SELALU dari database; input harga hanya untuk menu berharga dinamis. */
     private function siapkanBaris(int $cabangId, array $baris): array

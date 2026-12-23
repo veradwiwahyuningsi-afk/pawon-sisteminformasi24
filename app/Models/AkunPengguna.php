@@ -4,12 +4,16 @@ namespace App\Models;
 
 use App\Enums\PeranPengguna;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Support\Facades\Hash;
 
 /** Entity «AkunPengguna» (UML): username + PIN (hash) + peran + aktif + cabang. */
 class AkunPengguna extends Authenticatable
 {
+    use Concerns\PunyaPeranJamak;
+    use SoftDeletes;
+
     protected $table = 'akun_pengguna';
 
     protected $fillable = ['nama', 'username', 'pin', 'peran', 'aktif', 'cabang_id'];

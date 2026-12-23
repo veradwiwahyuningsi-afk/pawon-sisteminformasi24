@@ -42,7 +42,7 @@ class KontrolPembayaran
                 $kurang = number_format($total - $nominalDiterima, 0, ',', '.');
 
                 throw ValidationException::withMessages([
-                    'nominal_diterima' => "Kurang Rp{$kurang} dari Total Nett Rp" . number_format($pesanan->total_harga, 0, ',', '.') . ".",
+                    'nominal_diterima' => "Kurang Rp{$kurang} dari Total Nett.",
                 ]);
             }
 
