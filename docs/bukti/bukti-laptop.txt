@@ -1,0 +1,184 @@
+[32m
+== Versi server[39m
++------------------+------------+
+|[32m versi            [39m|[32m basis_data [39m|
++------------------+------------+
+| 10.11.19-MariaDB | pawon      |
++------------------+------------+
+[32m
+== 10 data utama: jumlah baris tersimpan[39m
++--------------------+-------+
+|[32m Tabel              [39m|[32m Baris [39m|
++--------------------+-------+
+| cabang             | 2     |
+| lokasi_penyimpanan | 3     |
+| akun_pengguna      | 5     |
+| menu               | 11    |
+| menu_cabang        | 22    |
+| bahan              | 10    |
+| stok_bahan         | 30    |
+| pesanan            | 2     |
+| item_pesanan       | 2     |
+| transaksi          | 2     |
++--------------------+-------+
+[32m
+== Relasi (FOREIGN KEY)[39m
++--------------------+------------------+--------------------+
+|[32m tabel              [39m|[32m kolom            [39m|[32m rujukan            [39m|
++--------------------+------------------+--------------------+
+| akun_pengguna      | cabang_id        | cabang             |
+| akun_peran         | akun_pengguna_id | akun_pengguna      |
+| bahan_menu         | bahan_id         | bahan              |
+| bahan_menu         | menu_id          | menu               |
+| item_pesanan       | menu_id          | menu               |
+| item_pesanan       | pesanan_id       | pesanan            |
+| lokasi_penyimpanan | cabang_id        | cabang             |
+| menu_cabang        | cabang_id        | cabang             |
+| menu_cabang        | menu_id          | menu               |
+| mutasi_stok        | bahan_id         | bahan              |
+| mutasi_stok        | dicatat_oleh     | akun_pengguna      |
+| mutasi_stok        | lokasi_asal_id   | lokasi_penyimpanan |
+| mutasi_stok        | lokasi_tujuan_id | lokasi_penyimpanan |
+| pesanan            | cabang_id        | cabang             |
+| pesanan            | diantar_oleh     | akun_pengguna      |
+| pesanan            | dibuat_oleh      | akun_pengguna      |
+| stok_bahan         | bahan_id         | bahan              |
+| stok_bahan         | lokasi_id        | lokasi_penyimpanan |
+| transaksi          | cabang_id        | cabang             |
+| transaksi          | kasir_id         | akun_pengguna      |
+| transaksi          | pesanan_id       | pesanan            |
++--------------------+------------------+--------------------+
+[32m
+== CHECK constraint[39m
++-------------------------+
+|[32m nama                    [39m|
++-------------------------+
+| chk_bahan_minimum       |
+| chk_item_jumlah         |
+| chk_item_subtotal       |
+| chk_menu_cabang_harga   |
+| chk_pesanan_meja        |
+| chk_pesanan_posisi      |
+| chk_transaksi_kembalian |
+| chk_transaksi_metode    |
++-------------------------+
+[32m
+== View, function, procedure, trigger[39m
++--------------------------+-----------+
+|[32m nama                     [39m|[32m jenis     [39m|
++--------------------------+-----------+
+| v_katalog_menu           | VIEW      |
+| v_menu_terlaris          | VIEW      |
+| v_rekap_omzet_harian     | VIEW      |
+| v_status_stok            | VIEW      |
+| fn_kembalian             | FUNCTION  |
+| sp_rekap_omzet           | PROCEDURE |
+| tr_mutasi_stok_konsisten | TRIGGER   |
++--------------------------+-----------+
+[32m
+== JOIN: katalog menu[39m
++--------+-------------+----------+-------+----------+
+|[32m cabang [39m|[32m menu        [39m|[32m kategori [39m|[32m harga [39m|[32m status   [39m|
++--------+-------------+----------+-------+----------+
+| Klaten | Pecel       | Makanan  | 5000  | Tersedia |
+| Klaten | Soto        | Makanan  | 5000  | Tersedia |
+| Klaten | Es Jeruk    | Minuman  | 5000  | Tersedia |
+| Klaten | Es Lemon    | Minuman  | 5000  | Tersedia |
+| Klaten | Es Teh      | Minuman  | 3000  | Tersedia |
+| Klaten | Jeruk Anget | Minuman  | 4000  | Tersedia |
+| Klaten | Susu        | Minuman  | 5000  | Tersedia |
+| Klaten | Wedang Woh  | Minuman  | 6000  | Tersedia |
+| Klaten | Gorengan    | Tambahan | 1000  | Tersedia |
+| Klaten | Paha        | Tambahan | 6000  | Tersedia |
+| Klaten | Telur       | Tambahan | 3000  | Tersedia |
++--------+-------------+----------+-------+----------+
+[32m
+== GROUP BY, HAVING, fungsi agregat[39m
++----------+-------------+----------+----------+
+|[32m kategori [39m|[32m jumlah_menu [39m|[32m termurah [39m|[32m termahal [39m|
++----------+-------------+----------+----------+
+| Makanan  | 2           | 5000     | 5000     |
+| Minuman  | 6           | 3000     | 6000     |
+| Tambahan | 3           | 1000     | 6000     |
++----------+-------------+----------+----------+
+[32m
+== Subquery: menu di atas harga rata-rata[39m
++------------+-------+
+|[32m nama       [39m|[32m harga [39m|
++------------+-------+
+| Paha       | 6000  |
+| Wedang Woh | 6000  |
+| Soto       | 5000  |
+| Pecel      | 5000  |
+| Es Jeruk   | 5000  |
+| Es Lemon   | 5000  |
+| Susu       | 5000  |
++------------+-------+
+[32m
+== Fungsi teks dan matematika[39m
++-------+---------+---------+------------+---------+----------+------+
+|[32m menu  [39m|[32m panjang [39m|[32m rupiah  [39m|[32m dibulatkan [39m|[32m ke_atas [39m|[32m ke_bawah [39m|[32m sisa [39m|
++-------+---------+---------+------------+---------+----------+------+
+| SOTO  | 4       | Rp5.000 | 1667       | 1667    | 1666     | 2000 |
+| PECEL | 5       | Rp5.000 | 1667       | 1667    | 1666     | 2000 |
+| PAHA  | 4       | Rp6.000 | 2000       | 2000    | 2000     | 0    |
+| TELUR | 5       | Rp3.000 | 1000       | 1000    | 1000     | 0    |
++-------+---------+---------+------------+---------+----------+------+
+[32m
+== Fungsi logika (CASE): stok bahan dari wawancara[39m
++---------------+--------------------+-----------------------------+--------+--------+
+|[32m bahan         [39m|[32m satuan             [39m|[32m lokasi                      [39m|[32m jumlah [39m|[32m status [39m|
++---------------+--------------------+-----------------------------+--------+--------+
+| Sayur-sayuran | belum dikonfirmasi | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Sayur-sayuran | belum dikonfirmasi | Cabang Utama                | 0.000  | Kosong |
+| Sayur-sayuran | belum dikonfirmasi | Cabang Klaten               | 0.000  | Kosong |
+| Kacang        | belum dikonfirmasi | Rumah Pusat (rumah pemilik) | 0.000  | Kosong |
+| Kacang        | belum dikonfirmasi | Cabang Utama                | 0.000  | Kosong |
+| Kacang        | belum dikonfirmasi | Cabang Klaten               | 0.000  | Kosong |
++---------------+--------------------+-----------------------------+--------+--------+
+[33m
+DATA UJI (bukan data warung): 2 Soto, tunai Rp20.000[39m
+[32m
+== VIEW rekap omzet (di dalam transaksi)[39m
++-----------+------------+------------------+-------+-----------+----------+----------+
+|[32m cabang_id [39m|[32m tanggal    [39m|[32m jumlah_transaksi [39m|[32m omzet [39m|[32m rata_rata [39m|[32m terkecil [39m|[32m terbesar [39m|
++-----------+------------+------------------+-------+-----------+----------+----------+
+| 1         | 2026-12-24 | 3                | 20000 | 6667      | 5000     | 10000    |
++-----------+------------+------------------+-------+-----------+----------+----------+
+[32m
+== Window function RANK[39m
++-----------+-------+-------+------------+-----------+
+|[32m cabang_id [39m|[32m menu  [39m|[32m porsi [39m|[32m pendapatan [39m|[32m peringkat [39m|
++-----------+-------+-------+------------+-----------+
+| 1         | Soto  | 2     | 10000      | 1         |
+| 1         | Pecel | 2     | 10000      | 1         |
++-----------+-------+-------+------------+-----------+
+[32m
+== Stored procedure[39m
++------------+------------------+-------+-----------+
+|[32m tanggal    [39m|[32m jumlah_transaksi [39m|[32m omzet [39m|[32m rata_rata [39m|
++------------+------------------+-------+-----------+
+| 2026-12-24 | 3                | 20000 | 6667      |
++------------+------------------+-------+-----------+
+[32m
+== Stored function[39m
++-----------+
+|[32m kembalian [39m|
++-----------+
+| 10000     |
++-----------+
+[32m
+== ROLLBACK: baris setelah dibatalkan[39m
++---------+-----------+
+|[32m pesanan [39m|[32m transaksi [39m|
++---------+-----------+
+| 2       | 2         |
++---------+-----------+
+[32m
+== Integritas data: perintah salah harus DITOLAK[39m
+CHECK harga 0: DITOLAK -> SQLSTATE[23000]: Integrity constraint violation: 4025 CONSTRAINT `chk_menu_cabang_harga` failed for `pawon`...
+FOREIGN KEY: DITOLAK -> SQLSTATE[23000]: Integrity constraint violation: 1452 Cannot add or update a child row: a foreign key const...
+UNIQUE username: DITOLAK -> SQLSTATE[23000]: Integrity constraint violation: 1062 Duplicate entry 'pemilik' for key 'akun_pengguna_user...
+TRIGGER mutasi: DITOLAK -> SQLSTATE[45000]: <<Unknown error>>: 1644 Mutasi stok tidak konsisten
+[32m
+Selesai. Semua data uji sudah dibatalkan (ROLLBACK).[39m

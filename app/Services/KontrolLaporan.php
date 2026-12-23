@@ -14,6 +14,18 @@ class KontrolLaporan
     {
         $hariDipilih ??= now();
 
+        if (\Illuminate\Support\Facades\DB::getDriverName() === 'mysql') {
+            $db = \Illuminate\Support\Facades\DB::connection();
+            $tanggal = $hariDipilih->toDateString();
+            $r = $db->select('CALL sp_rekap_omzet(?,?,?)', [$cabangId, $tanggal, $tanggal])[0] ?? null;
+
+            return [
+                'total' => (int) ($r->omzet ?? 0),
+                'jumlah' => (int) ($r->jumlah_transaksi ?? 0),
+                'pernah' => $db->table('v_rekap_omzet_harian')->where('cabang_id', $cabangId)->exists(),
+            ];
+        }
+
         $dasar = Transaksi::query()
             ->where('cabang_id', $cabangId)
             ->whereHas('pesanan', fn ($p) => $p->where('status', StatusPesanan::Lunas->value));
