@@ -1,0 +1,5 @@
+@import "tailwindcss";
+@import "./pawon-ui.css";
+
+@source "../views/**/*.blade.php";
+@source "../../app/Livewire/**/*.php";

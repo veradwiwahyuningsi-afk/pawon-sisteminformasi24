@@ -1,0 +1,34 @@
+<?php
+
+use App\Http\Controllers\SegeraController;
+use App\Livewire\BerandaScreen;
+use App\Livewire\LoginScreen;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/masuk', LoginScreen::class)->name('login')->middleware('guest');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/', BerandaScreen::class)->name('beranda');
+
+    // Layar batch berikutnya: halaman sementara, tetapi hak akses per UC sudah ditegakkan (403 bila ditolak).
+    $halaman = [];
+    foreach (config('menu_beranda.grup') as $grup) {
+        foreach ($grup['tile'] as $tile) {
+            $halaman[$tile['path']] = $tile;
+        }
+    }
+    foreach (config('menu_beranda.nav') as $nav) {
+        if ($nav['uc'] !== null) {
+            $halaman[$nav['path']] ??= $nav;
+        }
+    }
+    foreach (config('menu_beranda.kartu') as $kartu) {
+        $halaman[$kartu['path']] ??= $kartu + ['label' => 'Omzet Harian'];
+    }
+
+    foreach ($halaman as $path => $h) {
+        Route::get($path, SegeraController::class)
+            ->defaults('judul', $h['label'])
+            ->middleware('uc:'.$h['uc']);
+    }
+});
