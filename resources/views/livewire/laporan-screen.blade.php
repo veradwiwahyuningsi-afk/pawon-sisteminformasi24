@@ -35,7 +35,7 @@
 
       @if (in_array($jenis, ['omzet', 'ekspor']))
         <article class="nota-card">
-          <h2>{{ $pernah ? $rp($trx->sum('total_nett')) : 'Belum tercatat' }}</h2>
+          <h2>{{ $pernah ? $rp($omzet) : 'Belum tercatat' }}</h2>
           <p>{{ $trx->count() }} transaksi Lunas</p>
           @foreach (\App\Enums\MetodeBayar::cases() as $m)
             <p>{{ $m->value }}: {{ $rp($trx->where('metode_bayar', $m)->sum('total_nett')) }}</p>

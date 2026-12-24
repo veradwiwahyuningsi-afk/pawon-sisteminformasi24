@@ -23,7 +23,7 @@ Diuji pada MySQL 8.0.46. **Belum diuji di XAMPP/MariaDB.** Bukti mentah ada di `
 | Fungsi matematika | SUM, AVG, ROUND, CEIL, FLOOR, MOD, ABS | idem, trigger |
 | Perancangan database proyek UAS | Migrasi, constraint, index, trigger, transaksi (ROLLBACK) | `pawon:bukti` |
 
-View, function, dan procedure dipakai oleh `pawon:bukti` dan tes, **belum** oleh layar aplikasi.
+Layar: laporan omzet dan Beranda memanggil sp_rekap_omzet lewat KontrolLaporan (diuji di MySQL 8.0). Menu terlaris masih dihitung lewat Eloquent.
 
 ## 10 data utama
 Definisi "10 data utama" versi dosen: **saya tidak tahu**. Yang dipakai di sini adalah usulan, konfirmasikan ke dosen.

@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\{Cabang, LokasiPenyimpanan, MutasiStok, StokBahan, Transaksi};
-use App\Services\{KontrolAkses, KontrolRekap};
+use App\Services\{KontrolAkses, KontrolLaporan, KontrolRekap};
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\{Layout, Locked};
 use Livewire\Component;
@@ -53,6 +53,7 @@ class LaporanScreen extends Component
             $trx = $rekap->transaksi($this->cabangId, $this->dari, $this->sampai)
                 ->with('pesanan.item.menu')->latest('waktu_bayar')->get();
             $data['trx'] = $trx;
+            $data['omzet'] = app(KontrolLaporan::class)->omzetPeriode($this->cabangId, $this->dari, $this->sampai);
             $data['pernah'] = Transaksi::query()->where('cabang_id', $this->cabangId)->exists();
             $data['terlaris'] = $rekap->terlaris($this->cabangId, $this->dari, $this->sampai);
         }

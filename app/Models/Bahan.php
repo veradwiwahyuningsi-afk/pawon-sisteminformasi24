@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Bahan extends Model
 {
-    use SoftDeletes;
+    use SoftDeletes; // kolom deleted_at sudah dibuat migrasi sesi0
 
     protected $table = 'bahan';
 
