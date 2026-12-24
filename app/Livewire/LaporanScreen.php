@@ -3,7 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\{Cabang, LokasiPenyimpanan, MutasiStok, StokBahan, Transaksi};
-use App\Services\{KontrolAkses, KontrolLaporan, KontrolRekap};
+use App\Services\{KontrolAkses, KontrolRekap};
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\{Layout, Locked};
 use Livewire\Component;
@@ -32,6 +32,13 @@ class LaporanScreen extends Component
         $this->dari = $this->sampai = now()->toDateString();
     }
 
+    /** Navigasi tanggal: mundur/maju satu hari (periode menjadi satu hari). */
+    public function geserHari(int $n): void
+    {
+        $dasar = strtotime($this->dari) ?: time();
+        $this->dari = $this->sampai = date('Y-m-d', strtotime(($n < 0 ? '-1' : '+1').' day', $dasar));
+    }
+
     public function render(KontrolRekap $rekap)
     {
         // Diperiksa di setiap request, bukan hanya saat mount.
@@ -53,7 +60,7 @@ class LaporanScreen extends Component
             $trx = $rekap->transaksi($this->cabangId, $this->dari, $this->sampai)
                 ->with('pesanan.item.menu')->latest('waktu_bayar')->get();
             $data['trx'] = $trx;
-            $data['omzet'] = app(KontrolLaporan::class)->omzetPeriode($this->cabangId, $this->dari, $this->sampai);
+            $data['omzet'] = app(\App\Services\KontrolLaporan::class)->omzetPeriode($this->cabangId, $this->dari, $this->sampai);
             $data['pernah'] = Transaksi::query()->where('cabang_id', $this->cabangId)->exists();
             $data['terlaris'] = $rekap->terlaris($this->cabangId, $this->dari, $this->sampai);
         }
